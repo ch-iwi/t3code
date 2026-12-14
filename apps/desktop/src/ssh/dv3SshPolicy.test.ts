@@ -17,6 +17,8 @@ const inner = Layer.succeed(
         Effect.andThen(Effect.die("inner")),
       ),
     disconnectEnvironment: () => Effect.die("unused"),
+    finishTunnelClaim: () => Effect.die("unused"),
+    closeAllTunnels: Effect.die("unused"),
   }),
 );
 

@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - these wrappers delegate to upstream services that already open their own spans.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- these wrappers delegate to upstream services that already open their own spans.
 // fork(ch-iwi): enforces the DV³ Code provider allowlist (packages/contracts/src/dv3ProviderAllowlist.ts).
 //
 // Upstream services stay untouched; server.ts wraps three of them where it
@@ -236,6 +236,7 @@ export const Dv3CodexInstallationDisabledLive = Layer.effect(
       cancel: () => blocked("cancel"),
       state: Effect.succeed(idle),
       changes: Stream.make(idle),
+      checkForUpdate: Effect.void,
       remove: () => blocked("remove"),
     });
   }),

@@ -39,7 +39,7 @@ it.effect("refuses to sign or store a relay link without Connect config", () =>
     const cloudLink = yield* CloudLink.CloudLink;
     const proof = yield* Effect.flip(
       cloudLink
-        .linkProof({} as never, {} as never)
+        .linkProof({} as never)
         .pipe(Effect.provideService(EnvironmentAuthenticatedPrincipal, {} as never)),
     );
     const config = yield* Effect.flip(cloudLink.applyRelayConfig({} as never));

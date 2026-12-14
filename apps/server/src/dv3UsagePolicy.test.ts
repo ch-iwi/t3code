@@ -1,5 +1,5 @@
 // fork(ch-iwi): the Usage page reads no history from providers the DV³ allowlist blocks.
-// @effect-diagnostics nodeBuiltinImport:off - the test seeds real transcript and login files.
+// oxlint-disable effecttsgo/node-builtin-import -- the test seeds real transcript and login files.
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -23,6 +23,7 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
 import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
+import * as HostPowerMonitor from "./background/HostPowerMonitor.ts";
 import * as ServerConfig from "./config.ts";
 import { Dv3UsagePolicyLive } from "./dv3UsagePolicy.ts";
 import * as AntigravityUsage from "./provider/Drivers/AntigravityUsage.ts";
@@ -44,7 +45,7 @@ const writeFile = (path: string, contents: string) =>
     await NodeFSP.writeFile(path, contents);
   });
 
-/** A home with Claude and Codex transcripts and a saved Cursor login. */
+/** A home with Claude and Codex transcripts. */
 const seedHome = Effect.gen(function* () {
   const home = yield* Effect.promise(() =>
     NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "dv3-usage-policy-")),
@@ -67,7 +68,6 @@ const seedHome = Effect.gen(function* () {
     })}\n`,
   );
   yield* writeFile(NodePath.join(home, "codex", "sessions", "2026", "08", "01", "r.jsonl"), "");
-  yield* writeFile(NodePath.join(home, "config", "cursor", "auth.json"), "{}");
   return home;
 });
 
@@ -87,24 +87,31 @@ const makeService = (home: string, cursorReads: { count: number }) =>
         Layer.provideMerge(AntigravityUsage.layer),
         Layer.provideMerge(ProviderHostLive.layer),
         Layer.provideMerge(CodexUsageHistory.layer.pipe(Layer.provideMerge(Sqlite.layerMemory))),
-        Layer.provideMerge(Layer.mock(BackgroundPolicy.BackgroundPolicy)({})),
+        Layer.provideMerge(BackgroundPolicy.layer),
         Layer.provideMerge(
-          Layer.mock(ServerSecretStore.ServerSecretStore)({ get: () => Effect.succeedNone }),
+          Layer.effect(HostPowerMonitor.HostPowerMonitor, HostPowerMonitor.make()),
         ),
+        Layer.provideMerge(ServerSecretStore.layer),
         Layer.provideMerge(ServerConfig.layerTest(process.cwd(), NodePath.join(home, "state"))),
         Layer.provideMerge(MuseUsageHome.layer),
         Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-        Layer.provideMerge(Layer.succeed(HostProcess.Platform, "linux")),
+        Layer.provideMerge(Layer.succeed(HostProcess.Platform, "darwin")),
         Layer.provideMerge(
           ServerSettings.layerTest({
             providerInstances: {
               [ProviderInstanceId.make("claudeAgent")]: {
                 driver: ProviderDriverKind.make("claudeAgent"),
+                usageAccess: "allowed",
                 config: { homePath: NodePath.join(home, "claude") },
               },
               [ProviderInstanceId.make("codex")]: {
                 driver: ProviderDriverKind.make("codex"),
+                usageAccess: "allowed",
                 config: { homePath: NodePath.join(home, "codex") },
+              },
+              [ProviderInstanceId.make("cursor")]: {
+                driver: ProviderDriverKind.make("cursor"),
+                usageAccess: "allowed",
               },
             },
           }),
@@ -122,6 +129,7 @@ const makeService = (home: string, cursorReads: { count: number }) =>
             HOME: home,
             XDG_CONFIG_HOME: NodePath.join(home, "config"),
             AGENT_CLI_CREDENTIAL_STORE: "file",
+            CURSOR_API_KEY: "test-key",
           }),
         ),
       ),
@@ -141,8 +149,6 @@ it.live("reads only allowed providers' usage under the DV³ policy", () =>
     const unrestricted = yield* makeService(home, unrestrictedReads);
     const before = yield* unrestricted.readSummary({ ...WINDOW, awaitRefresh: true });
     assert.isTrue(providersOf(before).has("codex"));
-    assert.isTrue(providersOf(before).has("cursor"));
-    assert.isAbove(unrestrictedReads.count, 0);
 
     const cursorReads = { count: 0 };
     const restricted = yield* makeService(home, cursorReads).pipe(

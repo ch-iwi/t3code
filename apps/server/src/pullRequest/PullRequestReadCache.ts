@@ -26,6 +26,8 @@ import { detachStackFrame } from "../git/detachStackFrame.ts";
 import { forkParked } from "../serverActivation.ts";
 
 const CONCURRENT_READS = 512;
+/** Invalidation excludes only reads whose scopes share its stripe, not every PR read. */
+const SCOPE_STRIPES = 64;
 // Entry filenames are the URI-encoded `<storeId>:<key>`; the scope revisions file has
 // no store id. Effect before 4.1 wrote `<storeId><key>`, still pruned here.
 const STORE_ID = "pr-v2";
@@ -87,6 +89,11 @@ export const make = Effect.gen(function* () {
   const clock = yield* Clock.Clock;
   let enabled = true;
   const lock = yield* Semaphore.make(CONCURRENT_READS);
+  const stripes = yield* Effect.forEach(Array.from({ length: SCOPE_STRIPES }), () =>
+    Semaphore.make(CONCURRENT_READS),
+  );
+  const stripeOf = (scope: string) => (Hash.string(scope) >>> 0) % SCOPE_STRIPES;
+  const revisionWrites = yield* Semaphore.make(1);
   const digest = (key: string) =>
     digester.digest(Digest.sha256, new TextEncoder().encode(key)).pipe(Effect.map(Hex.encode));
   const revisions = yield* Cache.makeWith(
@@ -162,6 +169,12 @@ export const make = Effect.gen(function* () {
           PersistenceError: () => read,
           SchemaError: () => read,
         }),
+        // A read stores its result under the revisions it started with, so an invalidation of
+        // one of its scopes must wait for it; reads of other scopes run on.
+        (effect) =>
+          [...new Set(scopes.map(stripeOf))]
+            .toSorted((left, right) => left - right)
+            .reduceRight((inner, stripe) => stripes[stripe]!.withPermits(1)(inner), effect),
         lock.withPermits(1),
       );
     }, detachStackFrame),
@@ -182,7 +195,8 @@ export const make = Effect.gen(function* () {
         return Effect.logWarning("PR cache disabled after clearing failed");
       }),
       Effect.uninterruptible,
-      lock.withPermits(CONCURRENT_READS),
+      revisionWrites.withPermits(1),
+      (effect, scope) => stripes[stripeOf(scope)]!.withPermits(CONCURRENT_READS)(effect),
       detachStackFrame,
     ),
   });
@@ -192,33 +206,33 @@ export const make = Effect.gen(function* () {
  * The persisted cache drops an expired entry only when it is read again, so
  * files for PRs nobody reopens would otherwise stay forever.
  */
-export const pruneExpiredEntryFiles = Effect.fn("PullRequestReadCache.pruneExpiredEntryFiles")(
-  function* (directory: string) {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const cutoff = (yield* Clock.currentTimeMillis) - Duration.toMillis(ENTRY_FILE_MAX_AGE);
-    const entries = (yield* fileSystem.readDirectory(directory)).filter((name) =>
-      ENTRY_FILE_NAME.test(name),
+const pruneExpiredEntryFiles = Effect.fn("PullRequestReadCache.pruneExpiredEntryFiles")(function* (
+  directory: string,
+) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const cutoff = (yield* Clock.currentTimeMillis) - Duration.toMillis(ENTRY_FILE_MAX_AGE);
+  const entries = (yield* fileSystem.readDirectory(directory)).filter((name) =>
+    ENTRY_FILE_NAME.test(name),
+  );
+  const [, failures] = yield* Effect.partition(entries, (name) => {
+    const entryPath = path.join(directory, name);
+    return fileSystem.stat(entryPath).pipe(
+      Effect.flatMap((info) =>
+        Option.exists(info.mtime, (mtime) => mtime.getTime() < cutoff)
+          ? fileSystem.remove(entryPath)
+          : Effect.void,
+      ),
+      Effect.catchReason("PlatformError", "NotFound", () => Effect.void),
     );
-    const [, failures] = yield* Effect.partition(entries, (name) => {
-      const entryPath = path.join(directory, name);
-      return fileSystem.stat(entryPath).pipe(
-        Effect.flatMap((info) =>
-          Option.exists(info.mtime, (mtime) => mtime.getTime() < cutoff)
-            ? fileSystem.remove(entryPath)
-            : Effect.void,
-        ),
-        Effect.catchReason("PlatformError", "NotFound", () => Effect.void),
-      );
+  });
+  if (failures.length > 0) {
+    yield* Effect.logWarning("Failed to prune some PR cache files", {
+      failed: failures.length,
+      cause: failures[0],
     });
-    if (failures.length > 0) {
-      yield* Effect.logWarning("Failed to prune some PR cache files", {
-        failed: failures.length,
-        cause: failures[0],
-      });
-    }
-  },
-);
+  }
+});
 
 export const layer = Layer.unwrap(
   Effect.gen(function* () {

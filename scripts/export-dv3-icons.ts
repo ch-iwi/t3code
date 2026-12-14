@@ -142,6 +142,8 @@ const PNG_ICONS: ReadonlyArray<readonly [string, IconSpec]> = [
   ["web-apple-touch-180.png", rounded(180)],
   ["web-favicon-16x16.png", rounded(16)],
   ["web-favicon-32x32.png", rounded(32)],
+  ["web-icon-192x192.png", rounded(192)],
+  ["web-icon-512x512.png", rounded(512)],
 ];
 
 const render = (

@@ -161,6 +161,8 @@ const fakeCatalogLayer = Layer.succeed(
     inspect: () => Effect.die("unused"),
     resolve: () => Effect.die("unused"),
     uninstallManagedBinary: () => Effect.die("unused"),
+    refreshIndex: () => Effect.die("unused"),
+    invalidateIndex: () => Effect.die("unused"),
   }),
 );
 
