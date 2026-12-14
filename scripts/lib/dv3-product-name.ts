@@ -8,7 +8,9 @@ import * as Path from "effect/Path";
 const UPSTREAM_NAME = /(?<!based on |upstream |stock )T3 Code(?!\\?'s privacy policy)/g;
 const BUNDLE_FILE = /\.(?:c|m)?js$|\.html$/;
 
-export const rebrandProductName = (text: string) => text.replaceAll(UPSTREAM_NAME, "DV³ Code");
+// German compounds hyphenate the name ("T3-Code-Server").
+export const rebrandProductName = (text: string) =>
+  text.replaceAll(UPSTREAM_NAME, "DV³ Code").replaceAll("T3-Code-", "DV³-Code-");
 
 /** Rewrites every JS and HTML file under `directories`; returns how many changed. */
 export const rebrandBuiltProductName = Effect.fn("rebrandBuiltProductName")(function* (

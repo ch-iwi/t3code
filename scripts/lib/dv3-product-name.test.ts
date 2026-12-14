@@ -12,6 +12,7 @@ describe("rebrandProductName", () => {
     ['"T3 Code\'s privacy policy."', '"T3 Code\'s privacy policy."'],
     ["'T3 Code\\'s privacy policy.'", "'T3 Code\\'s privacy policy.'"],
     ['"T3 Connect" "T3Code/policy.json"', '"T3 Connect" "T3Code/policy.json"'],
+    ['"Ein anderer T3-Code-Server"', '"Ein anderer DV³-Code-Server"'],
   ])("%s", (input, expected) => {
     expect(rebrandProductName(input)).toBe(expected);
   });
