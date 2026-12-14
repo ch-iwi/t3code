@@ -1,3 +1,4 @@
+// oxlint-disable t3code/no-untranslated-copy -- fork(ch-iwi): DV³-only copy, not in upstream's catalogs.
 import type { ReactNode } from "react";
 
 import { APP_VERSION } from "../../branding";
@@ -18,8 +19,9 @@ export function Dv3AboutVersion({ children }: { readonly children: ReactNode }) 
   return (
     <>
       <code className="text-2xs font-medium text-muted-foreground">{desktopVersion}</code>
-      {/* oxlint-disable-next-line t3code/no-untranslated-copy -- fork(ch-iwi): DV³-only copy, not in upstream's catalogs. */}
-      <span className="text-2xs text-muted-foreground">based on T3 Code {APP_VERSION}</span>
+      <span className="text-2xs text-muted-foreground">
+        unofficial fork based on T3 Code {APP_VERSION}, not affiliated with T3 Tools
+      </span>
     </>
   );
 }
