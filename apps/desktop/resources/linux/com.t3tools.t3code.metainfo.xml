@@ -27,7 +27,7 @@
   <categories>
     <category>Development</category>
   </categories>
-  <url type="homepage">https://t3.codes</url>
-  <url type="bugtracker">https://github.com/pingdotgg/t3code/issues</url>
-  <url type="vcs-browser">https://github.com/pingdotgg/t3code</url>
+  <!-- fork(ch-iwi): the fork has no issue tracker. -->
+  <url type="homepage">https://github.com/ch-iwi/t3code</url>
+  <url type="vcs-browser">https://github.com/ch-iwi/t3code</url>
 </component>
