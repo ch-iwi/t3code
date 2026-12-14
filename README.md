@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
+  <a href="https://github.com/ch-iwi/t3code">
+    <img src="./assets/dv3/dv3-web-icon-192x192.png" width="80" height="80" alt="DV³ Code logo" />
   </a>
 </p>
 
-<h1 align="center">T3 Code</h1>
+<h1 align="center">DV³ Code</h1>
 
 <!-- fork(ch-iwi): user-facing summary of the fork; FORK.md has the details. -->
 
@@ -20,6 +20,10 @@
 > - **Own installers.** Unsigned macOS (arm64), Linux (x64), and Windows (x64) installers are published on this repository's [releases page](https://github.com/ch-iwi/t3code/releases), built by the [DV³ desktop build](./.github/workflows/dv3-desktop-build.yml) workflow and named `DV3-Code-<version>-<arch>.<ext>`. DV³ Code has its own version number, separate from T3 Code's. The install commands below install upstream's T3 Code, not DV³ Code.
 >
 > Maintainers: see [FORK.md](./FORK.md) for how to sync with upstream and where each customization lives.
+
+---
+
+_Everything below is upstream T3 Code's README, kept unchanged. It describes T3 Code, not DV³ Code._
 
 <p align="center">The open-source control plane for coding agents.</p>
 
