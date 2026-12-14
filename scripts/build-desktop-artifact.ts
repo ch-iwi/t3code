@@ -1022,6 +1022,11 @@ export const DESKTOP_FILE_EXCLUSIONS = [
   "!apps/desktop/prod-resources/wsl-runtime.tar.gz.sha256",
   "!apps/desktop/gnome-extension",
   "!apps/desktop/gnome-extension/**/*",
+  // fork(ch-iwi): the staged install reads patches/, the app never does (18 MB Cursor SDK patch).
+  "!patches",
+  "!patches/**/*",
+  // fork(ch-iwi): the binding loads @rpath/libonnxruntime.1.dylib; the versioned copy is a 43 MB duplicate.
+  "!**/node_modules/onnxruntime-node/bin/**/libonnxruntime.*.*.*.dylib",
 ] as const;
 // Windows terminal helpers cannot run on macOS and slow signing and notarization.
 export const MAC_FILE_EXCLUSIONS = [
