@@ -2962,6 +2962,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       ...(platform === "mac" ? MAC_APPLE_SPEECH_EXTRA_RESOURCES : []),
       ...(platform === "win" ? WINDOWS_SERVER_EXTRA_RESOURCES : []),
       ...(platform === "win" && wslRuntimeBundled ? WSL_RUNTIME_EXTRA_RESOURCES : []),
+      // fork(ch-iwi): MIT requires upstream's notice in every copy; upstream's own builds omit it.
+      { from: (yield* Path.Path).join(yield* RepoRoot, "LICENSE"), to: "LICENSE.t3code.txt" },
     ],
   };
   const updateChannel = resolveDesktopUpdateChannel(version);
