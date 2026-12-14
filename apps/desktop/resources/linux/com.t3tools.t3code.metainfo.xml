@@ -6,8 +6,9 @@
   <!-- fork(ch-iwi): DV³ name in Linux software centers. -->
   <name>DV³ Code</name>
   <summary>Desktop GUI for coding agents</summary>
-  <developer id="com.t3tools">
-    <name>T3 Tools Inc.</name>
+  <!-- fork(ch-iwi): published by the fork. -->
+  <developer id="io.github.ch-iwi">
+    <name>ch-iwi</name>
   </developer>
   <description>
     <p>

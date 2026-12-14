@@ -2920,6 +2920,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,
     productName: resolveDesktopProductName(version),
+    // fork(ch-iwi): electron-builder would otherwise credit the fork's `author`; this is LICENSE's line.
+    copyright: "Copyright © 2026 T3 Tools Inc.",
     // fork(ch-iwi): plain ASCII so the file name is safe in URLs and download tools.
     artifactName: "DV3-Code-${version}-${arch}.${ext}",
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
@@ -3074,7 +3076,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       icon: "icons",
       category: "Development",
       synopsis: "Desktop GUI for coding agents",
-      maintainer: "T3 Tools <hello@t3.codes>",
+      // fork(ch-iwi): DV³ packages are published by the fork.
+      maintainer: "ch-iwi <ch-iwi@users.noreply.github.com>",
       protocols: [
         {
           name: "T3 Code",
@@ -4211,8 +4214,9 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     description:
       "DV³ Code is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.",
     license: "MIT",
-    homepage: "https://t3.codes",
-    author: "T3 Tools",
+    // fork(ch-iwi): the fork publishes this app.
+    homepage: "https://github.com/ch-iwi/t3code",
+    author: "ch-iwi",
     main: "apps/desktop/dist-electron/boot.cjs",
     build: yield* createBuildConfig(
       options.platform,
