@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.t3tools.t3code</id>
+  <id>ch.dvbern.dv3code</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <!-- fork(ch-iwi): DV³ name in Linux software centers. -->
@@ -20,10 +20,10 @@
       Connect from desktop, web, or mobile to continue working remotely.
     </p>
   </description>
-  <launchable type="desktop-id">t3code.desktop</launchable>
-  <icon type="stock">t3code</icon>
+  <launchable type="desktop-id">dv3code.desktop</launchable>
+  <icon type="stock">dv3code</icon>
   <provides>
-    <binary>t3code</binary>
+    <binary>dv3code</binary>
   </provides>
   <categories>
     <category>Development</category>

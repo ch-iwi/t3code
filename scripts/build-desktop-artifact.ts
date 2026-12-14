@@ -3074,7 +3074,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     buildConfig.afterPack = path.join(repoRoot, "scripts/linux-after-pack.ts");
     buildConfig.linux = {
       target: target === "AppImage" ? [target, "deb"] : [target],
-      executableName: "t3code",
+      // fork(ch-iwi): own program, launcher and icon name, so DV³ installs next to T3 Code.
+      executableName: "dv3code",
       icon: "icons",
       category: "Development",
       synopsis: "Desktop GUI for coding agents",
@@ -3082,7 +3083,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       maintainer: "ch-iwi <ch-iwi@users.noreply.github.com>",
       protocols: [
         {
-          name: "T3 Code",
+          // fork(ch-iwi): the label only; the schemes stay shared with T3 Code.
+          name: "DV³ Code",
           schemes: ["t3code", "t3code-dev"],
         },
       ],
@@ -3101,10 +3103,12 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       };
     }
     buildConfig.deb = {
+      // fork(ch-iwi): electron-builder would name the package after the staged `name`, "t3code".
+      packageName: "dv3code",
       // FPM runs outside the staged app directory, so source paths must be absolute.
       fpm: [
-        `${path.join(repoRoot, "apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml")}=/usr/share/metainfo/com.t3tools.t3code.metainfo.xml`,
-        `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/t3code/copyright`,
+        `${path.join(repoRoot, "apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml")}=/usr/share/metainfo/ch.dvbern.dv3code.metainfo.xml`,
+        `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/dv3code/copyright`,
       ],
       // Debian 13 and Ubuntu 24.04 use 64-bit-time names; retain old-name fallbacks.
       depends: [
