@@ -113,6 +113,18 @@ jobs:
             --arch "${{ matrix.arch }}" \
             --verbose
 
+      # Upstream names an updatable AppImage without its version
+      # ("T3-Code-x86_64.AppImage"), which the upload and the release would miss.
+      - name: Name the AppImage like the other installers
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          deb=$(basename release/DV3-Code-*-amd64.deb)
+          version=${deb#DV3-Code-}
+          version=${version%-amd64.deb}
+          mv release/T3-Code-x86_64.AppImage "release/DV3-Code-$version-x86_64.AppImage"
+
       - name: Upload installer
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
